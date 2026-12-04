@@ -1,0 +1,1 @@
+"""Staffora backend application package."""

@@ -1,0 +1,1 @@
+"""Leave management domain module."""

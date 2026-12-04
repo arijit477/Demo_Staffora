@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --staffora-navy: #0f2744;
+    --staffora-primary: 67 56 202;
+    --staffora-primary-hover: 55 48 163;
+    --staffora-canvas: #f8fafc;
+    --staffora-surface: #ffffff;
+    --staffora-border: #e2e8f0;
+    --staffora-foreground: #0f172a;
+    --staffora-muted-foreground: #475569;
+    --staffora-focus: rgb(var(--staffora-primary));
+    --staffora-focus-on-navy: #c7d2fe;
+    --staffora-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --staffora-success: #166534;
+    --staffora-success-surface: #dcfce7;
+    --staffora-success-border: #a7f3d0;
+    --staffora-warning: #92400e;
+    --staffora-warning-surface: #fef3c7;
+    --staffora-warning-border: #fde68a;
+    --staffora-critical: #991b1b;
+    --staffora-critical-surface: #fee2e2;
+    --staffora-critical-border: #fecdd3;
+    --staffora-neutral: #334155;
+    --staffora-neutral-surface: #f1f5f9;
+  }
+
+  body {
+    background-color: var(--staffora-canvas);
+    color: var(--staffora-foreground);
+    font-family: var(--staffora-font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--staffora-focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer base {
+  input:not([type=checkbox]):not([type=radio]), select, textarea {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.5rem;
+  }
+  button, a { touch-action: manipulation; }
+  button:disabled { cursor: not-allowed; }
+  main { overflow-wrap: anywhere; }
+  progress { accent-color: rgb(var(--staffora-primary)); }
+}

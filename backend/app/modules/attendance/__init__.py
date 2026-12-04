@@ -1,0 +1,1 @@
+"""Attendance management domain module."""
