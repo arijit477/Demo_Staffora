@@ -1,10 +1,10 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -23,12 +23,30 @@ class Settings(BaseSettings):
     app_debug: bool = False
     api_v1_prefix: str = "/api/v1"
 
-    cors_origins: list[str] = Field(
+    cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: [
             "http://localhost:5173",
             "https://frontend-beta-mocha-8p0pvmygqx.vercel.app",
         ]
     )
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: list[str] | str | None) -> list[str]:
+        """Accept JSON arrays, comma-separated strings, or a single origin URL."""
+        if value is None:
+            return ["http://localhost:5173"]
+        if isinstance(value, str):
+            cleaned = value.strip()
+            if not cleaned:
+                return ["http://localhost:5173"]
+            if cleaned.startswith("["):
+                import json
+
+                parsed = json.loads(cleaned)
+                return [str(origin).strip().rstrip("/") for origin in parsed if str(origin).strip()]
+            return [origin.strip().rstrip("/") for origin in cleaned.split(",") if origin.strip()]
+        return [str(origin).strip().rstrip("/") for origin in value if str(origin).strip()]
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -162,6 +180,9 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_production_security(self) -> "Settings":
+        base_origin = self.app_base_url.strip().rstrip("/")
+        if base_origin.startswith(("http://", "https://")) and base_origin not in self.cors_origins:
+            self.cors_origins.append(base_origin)
         if self.cookie_secure is None:
             self.cookie_secure = self.app_env == "production"
         if self.app_env == "production":
