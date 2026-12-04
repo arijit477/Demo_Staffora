@@ -23,7 +23,40 @@ class Settings(BaseSettings):
     app_debug: bool = False
     api_v1_prefix: str = "/api/v1"
 
-    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+    cors_origins: list[str] = Field(
+        default_factory=lambda: [
+            "http://localhost:5173",
+            "https://frontend-beta-mocha-8p0pvmygqx.vercel.app",
+        ]
+    )
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _normalize_cors_origins(cls, value: object) -> object:
+        """Accept JSON or comma-separated origins and strip trailing '/' or '/*'."""
+        if isinstance(value, str):
+            raw = value.strip()
+            if raw.startswith("["):
+                import json
+
+                items: object = json.loads(raw)
+            else:
+                items = [part for part in raw.split(",") if part.strip()]
+        elif isinstance(value, (list, tuple, set)):
+            items = list(value)
+        else:
+            return value
+
+        if not isinstance(items, list):
+            return value
+
+        cleaned: list[str] = []
+        for item in items:
+            origin = str(item).strip().rstrip("*")
+            origin = origin.rstrip("/")
+            if origin:
+                cleaned.append(origin)
+        return cleaned
 
     # Database (Neon Serverless PostgreSQL)
     database_url: str | None = None
