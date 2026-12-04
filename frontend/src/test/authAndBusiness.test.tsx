@@ -77,6 +77,24 @@ describe('Phase 2 Frontend Auth & Multi-Tenancy', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.');
   });
 
+  it('renders demo quick-fill buttons for all roles and fills credentials', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LoginPage />, ['/login']);
+
+    const roleExpectations = [
+      ['Business Admin', 'owner@camdengrill.example.com'],
+      ['Manager', 'manager@camdengrill.example.com'],
+      ['Employee', 'staff@camdengrill.example.com'],
+      ['Super Admin', 'superadmin@staffora.example.com'],
+    ] as const;
+
+    for (const [label, email] of roleExpectations) {
+      await user.click(screen.getByRole('button', { name: label }));
+      expect(screen.getByLabelText(/email address/i)).toHaveValue(email);
+      expect(screen.getByLabelText(/^password$/i)).toHaveValue('StafforaDemo#2026');
+    }
+  });
+
   it('validates registration password strength and confirmation match', async () => {
     const user = userEvent.setup();
     renderWithProviders(<RegisterPage />, ['/register']);

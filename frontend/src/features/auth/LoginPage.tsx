@@ -155,32 +155,39 @@ export function LoginPage() {
         </Link>
       </p>
 
-      {import.meta.env.DEV && (
+      {import.meta.env.VITE_ENABLE_DEMO_LOGIN !== 'false' && (
         <div className="mt-5 border-t border-slate-100 pt-4">
           <p className="mb-2 text-center text-xs font-medium text-slate-500">
-            Demo Quick-Fill (Development Only)
+            Demo Quick-Fill (All Roles)
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <button
               type="button"
               onClick={() => fillDemoPersona('owner@camdengrill.example.com')}
-              className="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50"
+              className="rounded border border-slate-300 px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
-              Owner
+              Business Admin
             </button>
             <button
               type="button"
               onClick={() => fillDemoPersona('manager@camdengrill.example.com')}
-              className="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50"
+              className="rounded border border-slate-300 px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               Manager
             </button>
             <button
               type="button"
               onClick={() => fillDemoPersona('staff@camdengrill.example.com')}
-              className="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50"
+              className="rounded border border-slate-300 px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               Employee
+            </button>
+            <button
+              type="button"
+              onClick={() => fillDemoPersona('superadmin@staffora.example.com')}
+              className="rounded border border-slate-300 px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Super Admin
             </button>
           </div>
         </div>

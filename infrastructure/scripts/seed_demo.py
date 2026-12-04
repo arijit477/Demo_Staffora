@@ -163,6 +163,13 @@ async def main() -> None:
             starter_plan = next((p for p in plans if p.code == "starter_test"), plans[0])
 
             roles = {r.code: r for r in (await db.scalars(select(Role))).all()}
+            superadmin = await _get_or_create_user(
+                db,
+                full_name="Platform Super Admin",
+                email="superadmin@staffora.example.com",
+                is_platform_admin=True,
+            )
+            _ = superadmin
             owner = await _get_or_create_user(
                 db, full_name="Tariq Mahmood", email="owner@camdengrill.example.com"
             )
@@ -649,6 +656,7 @@ async def main() -> None:
 
     await close_db_engine()
     print("Demo data seeded successfully.")
+    print("Super Admin (Platform):   superadmin@staffora.example.com / " + DEMO_PASSWORD)
     print("Owner (Business Admin):   owner@camdengrill.example.com   / " + DEMO_PASSWORD)
     print("Manager (Head Chef):      manager@camdengrill.example.com / " + DEMO_PASSWORD)
     print("Employee (Server):        staff@camdengrill.example.com   / " + DEMO_PASSWORD)
