@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Loader } from '@/components/ui/Loader';
 import { useAuthStore } from '@/stores/authStore';
 
 export function AccountSettingsPage() {
@@ -7,16 +9,38 @@ export function AccountSettingsPage() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const logoutAll = useAuthStore((s) => s.logoutAll);
+  const [pendingAction, setPendingAction] = useState<'logout' | 'logoutAll' | null>(null);
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
+    if (pendingAction) return;
+    setPendingAction('logout');
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   const handleLogoutAll = async () => {
-    await logoutAll();
-    navigate('/login', { replace: true });
+    if (pendingAction) return;
+    setPendingAction('logoutAll');
+    try {
+      await logoutAll();
+      navigate('/login', { replace: true });
+    } finally {
+      setPendingAction(null);
+    }
   };
+
+  if (pendingAction) {
+    return (
+      <Loader
+        label={pendingAction === 'logoutAll' ? 'Revoking all sessions…' : 'Signing out…'}
+        fullPage
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">

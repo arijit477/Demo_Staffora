@@ -18,11 +18,7 @@ const registerSchema = z
     email: z.string().trim().email('Please enter a valid email address.'),
     password: z
       .string()
-      .min(10, 'Password must be at least 10 characters.')
-      .regex(/[A-Z]/, 'Include at least one uppercase letter.')
-      .regex(/[a-z]/, 'Include at least one lowercase letter.')
-      .regex(/[0-9]/, 'Include at least one number.')
-      .regex(/[^A-Za-z0-9]/, 'Include at least one special character.'),
+      .min(10, 'Password must be at least 10 characters.'),
     confirm_password: z.string(),
   })
   .refine((data) => data.password === data.confirm_password, {

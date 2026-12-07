@@ -16,8 +16,15 @@ BACKEND_DIR = Path(__file__).resolve().parents[2] / "backend"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-if os.getenv("APP_ENV", "development") == "production":
-    print("Refusing to run demo seed script in production.", file=sys.stderr)
+if os.getenv("APP_ENV", "development") == "production" and not (
+    "--allow-production" in sys.argv
+    or os.getenv("ALLOW_DEMO_SEED_IN_PRODUCTION", "").lower() == "true"
+):
+    print(
+        "Refusing to run demo seed script in production without --allow-production "
+        "or ALLOW_DEMO_SEED_IN_PRODUCTION=true.",
+        file=sys.stderr,
+    )
     sys.exit(1)
 
 from sqlalchemy import select, text  # noqa: E402

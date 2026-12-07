@@ -27,6 +27,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BusinessSelector } from '@/features/businesses/BusinessSelector';
 import { getUnreadCount } from '@/services/notificationsApi';
 import { useAuthStore } from '@/stores/authStore';
+import { Loader } from '@/components/ui/Loader';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/cn';
@@ -116,6 +117,7 @@ export function AppShell({ children }: AppShellProps) {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const activeMembership = useAuthStore((s) => s.getActiveMembership());
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const permissions = new Set(activeMembership?.permissions ?? []);
   const canReadNotifications = permissions.has('notification.read');
@@ -131,9 +133,19 @@ export function AppShell({ children }: AppShellProps) {
   );
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+    }
   };
+
+  if (loggingOut) {
+    return <Loader label="Signing out…" fullPage />;
+  }
 
   const sections = [
     {
@@ -259,6 +271,7 @@ export function AppShell({ children }: AppShellProps) {
             variant="ghost"
             aria-label="Sign out"
             title="Sign out"
+            pending={loggingOut}
             onClick={() => void handleLogout()}
           >
             <LogOut size={16} />
@@ -398,7 +411,7 @@ export function AppShell({ children }: AppShellProps) {
             >
               Account settings
             </Link>
-            <Button variant="outline" onClick={() => void handleLogout()}>
+            <Button variant="outline" pending={loggingOut} onClick={() => void handleLogout()}>
               Sign out
             </Button>
           </div>

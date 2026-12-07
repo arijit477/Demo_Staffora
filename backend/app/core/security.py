@@ -1,7 +1,6 @@
 """Cryptographic helpers: Argon2id password hashing, JWTs, and token hashing."""
 
 import hashlib
-import re
 import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -16,25 +15,11 @@ from app.core.exceptions import AuthenticationRequiredError, ValidationError
 
 _password_hasher = PasswordHasher()
 
-_PASSWORD_UPPER = re.compile(r"[A-Z]")
-_PASSWORD_LOWER = re.compile(r"[a-z]")
-_PASSWORD_DIGIT = re.compile(r"[0-9]")
-_PASSWORD_SPECIAL = re.compile(r"[^A-Za-z0-9]")
-
 
 def validate_password_strength(password: str) -> None:
-    """Enforce strong password rules (min 10 chars, upper, lower, digit, special)."""
+    """Enforce minimum password length (at least 10 characters)."""
     if len(password) < 10:
         raise ValidationError("Password must be at least 10 characters long.")
-    if not (
-        _PASSWORD_UPPER.search(password)
-        and _PASSWORD_LOWER.search(password)
-        and _PASSWORD_DIGIT.search(password)
-        and _PASSWORD_SPECIAL.search(password)
-    ):
-        raise ValidationError(
-            "Password must include uppercase, lowercase, numeric, and special characters."
-        )
 
 
 def hash_password(password: str) -> str:
