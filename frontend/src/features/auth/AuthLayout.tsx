@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import authHeroImg from '@/assets/auth-hero.jpg';
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -9,14 +10,22 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <ShieldCheck aria-hidden="true" />
           Staffora
         </div>
-        <div className="max-w-sm border-t border-white/30 pt-6">
-          <p className="text-4xl font-semibold leading-tight tracking-tight">
-            Your workforce workspace
-          </p>
-          <p className="mt-4 text-base leading-relaxed text-slate-200">
-            Manage employee records, review compliance deadlines and organise
-            the working week.
-          </p>
+        <div className="my-6 max-w-sm space-y-6">
+          <img
+            src={authHeroImg}
+            alt=""
+            aria-hidden="true"
+            className="w-full max-w-[300px] rounded-xl border border-white/10 object-cover shadow-lg"
+          />
+          <div className="border-t border-white/30 pt-6">
+            <p className="text-4xl font-semibold leading-tight tracking-tight">
+              Your workforce workspace
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-slate-200">
+              Manage employee records, review compliance deadlines and organise
+              the working week.
+            </p>
+          </div>
         </div>
         <p className="text-sm text-slate-300">
           HR and compliance for UK businesses
